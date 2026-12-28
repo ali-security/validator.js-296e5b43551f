@@ -452,6 +452,8 @@ describe('Validators', () => {
         'vbscript:msgbox("XSS")@example.com',
         '//evil-site.com/path@example.com',
         /* eslint-enable no-script-url */
+        // a backslash in the authority is a path separator for WHATWG parsers
+        'http://user\\@example.com',
       ],
     });
   });
@@ -797,11 +799,19 @@ describe('Validators', () => {
       valid: [
         'http://bar.com/',
         'http://foo.com/',
+        'http://foo.com/path\\@qux.com',
       ],
       invalid: [
         'http://foobar.com',
         'http://foo.bar.com/',
         'http://qux.com',
+        // WHATWG parsers resolve the host of these URLs to qux.com
+        'http://qux.com\\@foo.com',
+        'http://qux.com\\@bar.com/',
+        'https://qux.com\\@foo.com/path',
+        'http://user:pass@qux.com\\@foo.com',
+        'http:qux.com\\@foo.com',
+        'http:\\\\qux.com\\@foo.com',
       ],
     });
   });
@@ -823,6 +833,9 @@ describe('Validators', () => {
         'http://foobar.com',
         'http://foo.bar.com/',
         'http://qux.com',
+        // WHATWG parsers resolve the host of these URLs to qux.com
+        'http://qux.com\\@images.foo.com/',
+        'http://qux.com\\images.foo.com/',
       ],
     });
   });
@@ -837,10 +850,16 @@ describe('Validators', () => {
         'http://foobar.com',
         'http://foo.bar.com/',
         'http://qux.com',
+        'http://qux.com/path\\@foo.com',
       ],
       invalid: [
         'http://bar.com/',
         'http://foo.com/',
+        // WHATWG parsers resolve the host of these URLs to foo.com / bar.com
+        'http://foo.com\\@qux.com',
+        'http://bar.com\\@qux.com/',
+        'https://foo.com\\@foobar.com/path',
+        'http:foo.com\\@qux.com',
       ],
     });
   });
@@ -862,6 +881,8 @@ describe('Validators', () => {
         'http://images.foo.com/',
         'http://cdn.foo.com/',
         'http://a.b.c.foo.com/',
+        // WHATWG parsers resolve the host of this URL to images.foo.com
+        'http://images.foo.com\\@qux.com/',
       ],
     });
   });

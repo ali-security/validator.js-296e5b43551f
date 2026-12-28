@@ -194,6 +194,13 @@ export default function isURL(url, options) {
   split = url.split('/');
   url = split.shift();
 
+  // WHATWG URL parsers treat '\' as a path separator for special schemes,
+  // so a backslash in the authority would make isURL disagree with browsers
+  // about the host (e.g. 'http://evil.com\@good.com' has host evil.com).
+  if (url.indexOf('\\') !== -1) {
+    return false;
+  }
+
   if (url === '' && !options.require_host) {
     return true;
   }
